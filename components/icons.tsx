@@ -1,4 +1,5 @@
-import type { ServiceIcon, SocialIcon } from "@/lib/site";
+import type { SocialIcon } from "@/lib/content/build";
+import type { ServiceIcon } from "@/lib/content/sections";
 
 type IconProps = { className?: string; size?: number; strokeWidth?: number };
 

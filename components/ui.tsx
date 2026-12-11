@@ -1,6 +1,6 @@
 // Small shared building blocks used across sections.
 
-import { socials } from "@/lib/site";
+import type { SiteContent } from "@/lib/content/build";
 import { SocialGlyph } from "./icons";
 
 export const sectionTitle =
@@ -54,7 +54,13 @@ export function BrandName({ size = "header" }: { size?: "header" | "footer" }) {
 }
 
 /** Instagram / Facebook links. "ring" = gold-ringed navy circles, "plain" = bare icons for the top bar. */
-export function SocialLinks({ variant = "ring" }: { variant?: "ring" | "plain" }) {
+export function SocialLinks({
+  socials,
+  variant = "ring",
+}: {
+  socials: SiteContent["socials"];
+  variant?: "ring" | "plain";
+}) {
   const ring = variant === "ring";
   return (
     <div className={`flex items-center ${ring ? "gap-3" : "gap-4"}`}>

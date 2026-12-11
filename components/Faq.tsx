@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { contact, faqs } from "@/lib/site";
+import type { SiteContent } from "@/lib/content/build";
 import { Eyebrow, sectionTitle } from "./ui";
 
-export function Faq() {
+export function Faq({ faqs, contact }: { faqs: SiteContent["faqs"]; contact: SiteContent["contact"] }) {
   // Index of the open question; -1 means all closed. The first starts open.
   const [openIndex, setOpenIndex] = useState(0);
 
@@ -13,7 +13,7 @@ export function Faq() {
       <div className="px-gutter mx-auto flex max-w-[1240px] flex-wrap gap-x-20 gap-y-10 py-[clamp(72px,9vw,112px)]">
         <div className="flex max-w-[400px] flex-[1_1_300px] flex-col gap-5">
           <Eyebrow>FAQ</Eyebrow>
-          <h2 className={sectionTitle}>Questions clients often ask</h2>
+          <h2 className={sectionTitle}>{faqs.title}</h2>
           <p className="m-0 text-[17px] leading-[1.7]">
             Don&apos;t see your question here? Call us on{" "}
             <a href={contact.phoneHref} className="font-bold">
@@ -24,10 +24,10 @@ export function Faq() {
         </div>
 
         <div className="flex min-w-0 flex-[999_1_520px] flex-col border-t border-faq-line">
-          {faqs.map((f, i) => {
+          {faqs.items.map((f, i) => {
             const open = openIndex === i;
             return (
-              <div key={f.q} className="border-b border-faq-line">
+              <div key={i} className="border-b border-faq-line">
                 <button
                   type="button"
                   aria-expanded={open}
@@ -35,7 +35,7 @@ export function Faq() {
                   onClick={() => setOpenIndex(open ? -1 : i)}
                   className="flex w-full cursor-pointer items-center justify-between gap-6 border-0 bg-transparent py-[22px] text-left font-display text-[21px] leading-[1.3] text-navy transition-colors duration-200 hover:text-gold-text"
                 >
-                  <span>{f.q}</span>
+                  <span>{f.question}</span>
                   <span
                     aria-hidden="true"
                     className="inline-flex size-[34px] flex-none items-center justify-center rounded-full bg-navy font-sans text-xl leading-none text-gold-light"
@@ -44,8 +44,8 @@ export function Faq() {
                   </span>
                 </button>
                 {/* Always rendered (just hidden when closed) so search engines can read every answer. */}
-                <p id={`faq-${i}`} hidden={!open} className="m-0 pr-[58px] pb-6 leading-[1.75]">
-                  {f.a}
+                <p id={`faq-${i}`} hidden={!open} className="m-0 pr-[58px] pb-6 leading-[1.75] whitespace-pre-line">
+                  {f.answer}
                 </p>
               </div>
             );

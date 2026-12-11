@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Eyebrow, sectionTitle } from "@/components/ui";
-import { contact, firm } from "@/lib/site";
+import { getContent } from "@/lib/content";
+import { firm } from "@/lib/site";
 
 // Change this whenever the notice changes.
 const lastUpdated = "11 December 2026";
@@ -37,9 +38,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-const email = <a href={`mailto:${contact.email}`}>{contact.email}</a>;
-
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { contact } = await getContent();
+  const email = <a href={`mailto:${contact.email}`}>{contact.email}</a>;
   return (
     <main>
       <section className="border-b border-line bg-cream">
@@ -114,6 +115,7 @@ export default function PrivacyPage() {
           </p>
           <ul>
             <li>Resend, which delivers the emails sent from the contact form</li>
+            <li>Neon, which stores the enquiries sent through the form so that we can keep track of them</li>
             <li>Cloudflare, which runs the spam check on the form</li>
             <li>Vercel, which hosts this website.</li>
           </ul>
@@ -126,7 +128,7 @@ export default function PrivacyPage() {
 
         <Section title="Information sent outside South Africa">
           <p>
-            Resend, Cloudflare and Vercel are international companies, so your information may be processed in other
+            Resend, Neon, Cloudflare and Vercel are international companies, so your information may be processed in other
             countries, including the United States. By sending the contact form, you consent to this.
           </p>
         </Section>
@@ -143,7 +145,8 @@ export default function PrivacyPage() {
           <p>
             Information sent through this website is encrypted on its way to us. Only people at the firm who need your
             information to deal with your enquiry or matter can see it, and our attorneys are bound by professional
-            confidentiality.
+            confidentiality. Enquiries stored by the website can only be opened by people at the firm who sign in with
+            an approved email address.
           </p>
         </Section>
 

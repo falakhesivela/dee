@@ -1,7 +1,8 @@
 import { cacheLife } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
-import { contact, firm, services } from "@/lib/site";
+import type { SiteContent } from "@/lib/content/build";
+import { firm } from "@/lib/site";
 import { ContactForm } from "./ContactForm";
 import { ClockIcon, MailIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "./icons";
 import { BrandName, Eyebrow, SocialLinks, ringCircle, sectionTitle } from "./ui";
@@ -18,17 +19,16 @@ function ContactRow({ icon, label, children }: { icon: React.ReactNode; label: s
   );
 }
 
-export function Contact() {
+export function Contact({ content }: { content: SiteContent }) {
+  const { contact, socials, text, enquiryAreas } = content;
   const value = "text-[17px] font-bold text-navy no-underline";
   return (
     <section id="contact" className="bg-white">
       <div className="px-gutter mx-auto flex max-w-[1240px] flex-wrap gap-x-[72px] gap-y-14 py-[clamp(72px,9vw,120px)]">
         <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-6">
           <Eyebrow>Contact Us</Eyebrow>
-          <h2 className={sectionTitle}>Book a consultation</h2>
-          <p className="m-0 max-w-[460px] text-[17px] leading-[1.7]">
-            Call us, send an email or fill in the form and we will contact you to arrange a time that suits you.
-          </p>
+          <h2 className={sectionTitle}>{text.contact.title}</h2>
+          <p className="m-0 max-w-[460px] text-[17px] leading-[1.7]">{text.contact.intro}</p>
           <div className="flex flex-col gap-[22px] pt-2">
             <ContactRow icon={<PhoneIcon size={22} />} label="Telephone">
               <a href={contact.phoneHref} className="text-xl font-bold text-navy no-underline">
@@ -50,13 +50,15 @@ export function Contact() {
               <span className={value}>{contact.hours}</span>
             </ContactRow>
           </div>
-          <div className="flex flex-col gap-3 border-t border-line pt-6">
-            <span className="text-sm text-muted">Follow us</span>
-            <SocialLinks />
-          </div>
+          {socials.length > 0 && (
+            <div className="flex flex-col gap-3 border-t border-line pt-6">
+              <span className="text-sm text-muted">Follow us</span>
+              <SocialLinks socials={socials} />
+            </div>
+          )}
         </div>
 
-        <ContactForm />
+        <ContactForm areas={enquiryAreas} />
       </div>
     </section>
   );
@@ -70,7 +72,8 @@ async function CurrentYear() {
   return new Date().getFullYear();
 }
 
-export function Footer() {
+export function Footer({ content }: { content: SiteContent }) {
+  const { contact, socials, services, text } = content;
   const link = "text-on-navy-muted no-underline hover:text-gold-light";
   const heading = "font-display-sc text-[17px] tracking-[0.06em] text-white";
   return (
@@ -82,15 +85,12 @@ export function Footer() {
               <Image src="/logo.png" alt="" width={564} height={550} className="block h-auto w-[54px]" />
               <BrandName size="footer" />
             </div>
-            <p className="m-0 leading-[1.65]">
-              Professional. Dedicated. Results driven. Expert legal solutions with integrity and a client-centred
-              approach.
-            </p>
-            <SocialLinks />
+            <p className="m-0 leading-[1.65]">{text.footer.blurb}</p>
+            <SocialLinks socials={socials} />
           </div>
           <div className="flex flex-col gap-[11px]">
             <span className={heading}>Our Services</span>
-            {services.map((s) => (
+            {services.items.map((s) => (
               <Link key={s.title} href="/#services" className={link}>
                 {s.title}
               </Link>
@@ -124,10 +124,10 @@ export function Footer() {
   );
 }
 
-export function WhatsAppButton() {
+export function WhatsAppButton({ href }: { href: string }) {
   return (
     <a
-      href={contact.whatsappHref}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"

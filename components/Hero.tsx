@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { contact, firm } from "@/lib/site";
+import type { SiteContent } from "@/lib/content/build";
 import { MailIcon, PhoneIcon, PinIcon } from "./icons";
 import { btnGold, btnNavy, DiamondRule } from "./ui";
 
@@ -30,7 +30,7 @@ function GoldDot({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function Hero() {
+export function Hero({ contact, hero }: { contact: SiteContent["contact"]; hero: SiteContent["text"]["hero"] }) {
   return (
     <section
       id="top"
@@ -50,17 +50,16 @@ export function Hero() {
         <div className="flex max-w-[590px] flex-[1_1_480px] flex-col gap-[26px] text-white">
           {/* The small line is the H1 so the page's main heading names the firm's location. */}
           <h1 className="m-0 animate-rise font-display-sc text-[17px] font-normal tracking-[0.14em] text-gold-light [animation-delay:0.1s]">
-            {firm.tagline}
+            {hero.tagline}
           </h1>
           <p className="m-0 animate-rise font-display text-[clamp(40px,5vw,62px)] leading-[1.1] text-balance text-white [animation-delay:0.22s]">
-            Upholding the law. Advancing your rights.
+            {hero.headline}
           </p>
           <div className="animate-rise [animation-delay:0.34s]">
             <DiamondRule width={110} />
           </div>
           <p className="m-0 max-w-[520px] animate-rise text-[17.5px] leading-[1.7] text-on-navy [animation-delay:0.44s]">
-            We provide expert legal solutions with integrity, professionalism and a client-centred approach. Whether you
-            are in a dispute, claiming for an injury or settling a loved one&apos;s estate, we will guide you through it.
+            {hero.intro}
           </p>
           <div className="flex animate-rise flex-wrap gap-3.5 pt-1.5 [animation-delay:0.54s]">
             <a href="#services" className={`${btnGold} min-h-[52px] px-7`}>
@@ -81,10 +80,8 @@ export function Hero() {
           className="flex flex-[0_1_390px] animate-rise flex-col gap-[22px] rounded bg-white px-8 py-[34px] shadow-[0_24px_60px_-28px_rgba(15,27,45,0.5)] [animation-delay:0.6s]"
         >
           <div className="flex flex-col gap-1.5">
-            <h2 className="m-0 font-display text-[26px] font-normal text-navy">Need legal advice?</h2>
-            <p className="m-0 text-[15px] leading-[1.55]">
-              Speak to us about your matter. We will tell you where you stand and what your options are.
-            </p>
+            <h2 className="m-0 font-display text-[26px] font-normal text-navy">{hero.cardTitle}</h2>
+            <p className="m-0 text-[15px] leading-[1.55]">{hero.cardText}</p>
           </div>
           <div className="flex flex-col">
             <a href={contact.phoneHref} className="no-underline">

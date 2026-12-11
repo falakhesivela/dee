@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Marcellus, Marcellus_SC, Nunito_Sans } from "next/font/google";
-import { Footer, WhatsAppButton } from "@/components/Contact";
-import { Header, TopBar } from "@/components/Header";
-import { contact, firm, siteUrl } from "@/lib/site";
+import { firm, siteUrl } from "@/lib/site";
 import "./globals.css";
+
+// Shared by the public site (app/(site)) and the admin area (app/admin). Each
+// adds its own header, footer and metadata.
 
 const nunito = Nunito_Sans({
   variable: "--font-nunito",
@@ -23,44 +24,9 @@ const marcellusSC = Marcellus_SC({
   subsets: ["latin"],
 });
 
-const title = `${firm.shortName} | Law Firm in Mahikeng, North West`;
-const description =
-  `Attorneys in Mahikeng, North West, for civil and criminal litigation, Road Accident Fund claims, deceased estates, labour disputes and business law. Call ${contact.phone}.`;
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {
-    default: title,
-    template: `%s | ${firm.shortName}`,
-  },
-  description,
   applicationName: firm.shortName,
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_ZA",
-    url: "/",
-    siteName: firm.name,
-    title,
-    description,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title,
-    description,
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
 };
 
 export const viewport: Viewport = {
@@ -73,13 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en-ZA"
       className={`${nunito.variable} ${marcellus.variable} ${marcellusSC.variable} antialiased`}
     >
-      <body className="bg-white font-sans text-base text-body">
-        <TopBar />
-        <Header />
-        {children}
-        <Footer />
-        <WhatsAppButton />
-      </body>
+      <body className="bg-white font-sans text-base text-body">{children}</body>
     </html>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useActionState } from "react";
 import { sendEnquiry, type EnquiryFields, type EnquiryState } from "@/app/actions";
-import { enquiryAreas } from "@/lib/site";
 import { Turnstile } from "./Turnstile";
 import { btnNavy } from "./ui";
 
@@ -14,7 +13,7 @@ const notice = "mt-4 mb-0 rounded-[3px] border-l-4 bg-white px-4 py-3 text-[15px
 const initialState: EnquiryState = { status: "idle" };
 const empty: EnquiryFields = { name: "", phone: "", email: "", area: "", message: "", consent: false };
 
-export function ContactForm() {
+export function ContactForm({ areas }: { areas: string[] }) {
   const [state, formAction, pending] = useActionState(sendEnquiry, initialState);
   // React clears the form after every submit. If sending failed, refill it
   // with what the visitor typed so they don't lose their message.
@@ -84,7 +83,7 @@ export function ContactForm() {
             on the page, so the key remounts it when the value to restore changes. */}
         <select id="f-area" name="area" className={`${field} px-3`} key={values.area} defaultValue={values.area}>
           <option value="">Please select</option>
-          {enquiryAreas.map((area) => (
+          {areas.map((area) => (
             <option key={area}>{area}</option>
           ))}
         </select>

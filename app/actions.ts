@@ -2,7 +2,9 @@
 
 import { after } from "next/server";
 import { Resend, type CreateEmailOptions } from "resend";
-import { contact, enquiryAreas, firm } from "@/lib/site";
+import { getContent } from "@/lib/content";
+import { saveEnquiry } from "@/lib/enquiries";
+import { firm, siteUrl } from "@/lib/site";
 
 export type EnquiryFields = {
   name: string;
@@ -19,8 +21,6 @@ export type EnquiryState =
   // The submitted fields come back so the form can refill them.
   | { status: "error"; error: string; fields: EnquiryFields };
 
-const fallback = `Please call us on ${contact.phone} or email ${contact.email}.`;
-
 // Single-line fields: collapse line breaks so they can't spill into the subject.
 function line(value: FormDataEntryValue | null, max: number) {
   return String(value ?? "")
@@ -29,7 +29,7 @@ function line(value: FormDataEntryValue | null, max: number) {
     .slice(0, max);
 }
 
-function validate(f: EnquiryFields) {
+function validate(f: EnquiryFields, enquiryAreas: string[]) {
   if (!f.name) return "Please enter your full name.";
   if ((f.phone.match(/\d/g) ?? []).length < 7) return "Please enter a valid phone number.";
   if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return "Please enter a valid email address.";
@@ -74,7 +74,10 @@ export async function sendEnquiry(_prev: EnquiryState, formData: FormData): Prom
     consent: formData.get("consent") === "on",
   };
 
-  const invalid = validate(fields);
+  const { contact, enquiryAreas } = await getContent();
+  const fallback = `Please call us on ${contact.phone} or email ${contact.email}.`;
+
+  const invalid = validate(fields, enquiryAreas);
   if (invalid) return { status: "error", error: invalid, fields };
 
   const apiKey = process.env.RESEND_API_KEY;
@@ -95,7 +98,11 @@ export async function sendEnquiry(_prev: EnquiryState, formData: FormData): Prom
 
   const resend = new Resend(apiKey);
   const { name, phone, email, area, message } = fields;
-  const sent = await send(resend, "enquiry", {
+  // Saved for the enquiries list in the admin area, and emailed to the firm.
+  // If one of the two fails, the firm still has the enquiry, so the visitor
+  // is told it was sent.
+  const saving = saveEnquiry({ name, phone, email, area, message });
+  const emailed = send(resend, "enquiry", {
     from,
     to: process.env.CONTACT_TO_EMAIL || contact.email,
     // Replying to the email goes straight to the visitor.
@@ -113,9 +120,11 @@ export async function sendEnquiry(_prev: EnquiryState, formData: FormData): Prom
       message || "(No message)",
       "",
       "The sender consented to their details being used to respond to this enquiry (POPIA).",
+      ...(process.env.DATABASE_URL ? ["", `All enquiries: ${siteUrl}/admin/enquiries`] : []),
     ].join("\n"),
   });
-  if (!sent) return { status: "error", error: `Sorry, your message could not be sent. ${fallback}`, fields };
+  const [saved, sent] = await Promise.all([saving, emailed]);
+  if (!saved && !sent) return { status: "error", error: `Sorry, your message could not be sent. ${fallback}`, fields };
 
   if (email) {
     // Sent after the response so the form doesn't wait for it. If it fails, the

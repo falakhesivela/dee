@@ -3,11 +3,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
-import { contact, navLinks } from "@/lib/site";
+import type { SiteContent } from "@/lib/content/build";
+import { navLinks } from "@/lib/site";
 import { MailIcon, PhoneIcon, PinIcon } from "./icons";
 import { BrandName, SocialLinks, btnNavy } from "./ui";
 
-export function TopBar() {
+export function TopBar({ contact, socials }: { contact: SiteContent["contact"]; socials: SiteContent["socials"] }) {
   const link = "inline-flex items-center gap-2 text-on-navy no-underline hover:text-gold-light";
   return (
     <div className="bg-navy-deep text-[13.5px] text-on-navy">
@@ -27,14 +28,14 @@ export function TopBar() {
             <PinIcon size={14} className="text-gold" />
             {contact.address}
           </span>
-          <SocialLinks variant="plain" />
+          <SocialLinks socials={socials} variant="plain" />
         </div>
       </div>
     </div>
   );
 }
 
-export function Header() {
+export function Header({ phone, phoneHref }: { phone: string; phoneHref: string }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -96,8 +97,8 @@ export function Header() {
               {l.label}
             </Link>
           ))}
-          <a href={contact.phoneHref} className={`${btnNavy} mt-[18px] min-h-[50px]`}>
-            Call {contact.phone}
+          <a href={phoneHref} className={`${btnNavy} mt-[18px] min-h-[50px]`}>
+            Call {phone}
           </a>
         </div>
       )}

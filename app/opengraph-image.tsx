@@ -1,12 +1,13 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { contact, firm } from "@/lib/site";
+import { getContent } from "@/lib/content";
+import { firm } from "@/lib/site";
 
 // The preview shown when the site is shared on WhatsApp, Facebook, LinkedIn, X, etc.
-// Rendered once at build time.
+// Rendered at build time, and again after the owner changes the content.
 
-export const alt = `${firm.name}, ${firm.tagline}`;
+export const alt = `${firm.name}, attorneys in Mahikeng, North West`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -20,7 +21,8 @@ const marcellus = await readFile(join(process.cwd(), "assets/fonts/Marcellus-Reg
 const logo = await readFile(join(process.cwd(), "public/logo.png"));
 const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
 
-export default function Image() {
+export default async function Image() {
+  const { contact, text } = await getContent();
   return new ImageResponse(
     (
       <div
@@ -55,7 +57,7 @@ export default function Image() {
 
         <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 22 }}>
           <div style={{ fontSize: 24, letterSpacing: 4, color: goldLight, textTransform: "uppercase" }}>
-            {firm.tagline}
+            {text.hero.tagline}
           </div>
           <div style={{ fontSize: 64, lineHeight: 1.08 }}>{firm.name}</div>
           <div style={{ width: 120, height: 3, background: gold }} />
