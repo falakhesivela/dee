@@ -91,6 +91,10 @@ export const services: { title: string; body: string; points: string[]; icon: Se
   },
 ];
 
+// Choices for "What do you need help with?" on the contact form. The server
+// only accepts these values.
+export const enquiryAreas = [...services.map((s) => s.title), "Other / not sure"];
+
 export const steps = [
   { title: "Get in touch", body: "Call, email or send us the form. Tell us briefly what has happened." },
   {
