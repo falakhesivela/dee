@@ -121,7 +121,12 @@ export function ContactForm() {
         />
         <label htmlFor="f-consent" className="text-sm leading-[1.55] text-body">
           I consent to DB Tsamaesi Attorneys Inc. using my details to respond to this enquiry, in line with the
-          Protection of Personal Information Act (POPIA).
+          Protection of Personal Information Act (POPIA) and our{" "}
+          {/* New tab, so following the link doesn't lose what's typed in the form. */}
+          <a href="/privacy" target="_blank" rel="noopener">
+            Privacy Notice
+          </a>
+          .
         </label>
       </div>
 

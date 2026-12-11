@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Marcellus, Marcellus_SC, Nunito_Sans } from "next/font/google";
+import { Footer, WhatsAppButton } from "@/components/Contact";
+import { Header, TopBar } from "@/components/Header";
 import { contact, firm, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -71,7 +73,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en-ZA"
       className={`${nunito.variable} ${marcellus.variable} ${marcellusSC.variable} antialiased`}
     >
-      <body className="bg-white font-sans text-base text-body">{children}</body>
+      <body className="bg-white font-sans text-base text-body">
+        <TopBar />
+        <Header />
+        {children}
+        <Footer />
+        <WhatsAppButton />
+      </body>
     </html>
   );
 }

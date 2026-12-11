@@ -1,5 +1,7 @@
+import { cacheLife } from "next/cache";
 import Image from "next/image";
-import { contact, services } from "@/lib/site";
+import Link from "next/link";
+import { contact, firm, services } from "@/lib/site";
 import { ContactForm } from "./ContactForm";
 import { ClockIcon, MailIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "./icons";
 import { BrandName, Eyebrow, SocialLinks, ringCircle, sectionTitle } from "./ui";
@@ -60,6 +62,14 @@ export function Contact() {
   );
 }
 
+// The year is saved into the static page, which Next.js rebuilds in the
+// background once a day, so it changes over by itself just after New Year.
+async function CurrentYear() {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
+}
+
 export function Footer() {
   const link = "text-on-navy-muted no-underline hover:text-gold-light";
   const heading = "font-display-sc text-[17px] tracking-[0.06em] text-white";
@@ -81,9 +91,9 @@ export function Footer() {
           <div className="flex flex-col gap-[11px]">
             <span className={heading}>Our Services</span>
             {services.map((s) => (
-              <a key={s.title} href="#services" className={link}>
+              <Link key={s.title} href="/#services" className={link}>
                 {s.title}
-              </a>
+              </Link>
             ))}
           </div>
           <div className="flex flex-col gap-[11px]">
@@ -102,7 +112,12 @@ export function Footer() {
           </div>
         </div>
         <div className="flex flex-wrap justify-between gap-x-8 gap-y-3 border-t border-gold/30 pt-[22px] text-[13.5px]">
-          <span>© 2026 DB Tsamaesi Attorneys Incorporated. All rights reserved.</span>
+          <span>
+            © <CurrentYear /> {firm.name}. All rights reserved.
+          </span>
+          <Link href="/privacy" className={link}>
+            Privacy Notice
+          </Link>
         </div>
       </div>
     </footer>

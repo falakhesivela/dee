@@ -42,12 +42,13 @@ export const socials: { label: string; href: string; icon: SocialIcon }[] = [
   { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61594377833943", icon: "facebook" },
 ];
 
+// Links start with "/" so they also work from other pages, such as /privacy.
 export const navLinks = [
-  { href: "#top", label: "Home" },
-  { href: "#about", label: "About Us" },
-  { href: "#services", label: "Our Services" },
-  { href: "#faq", label: "FAQ" },
-  { href: "#contact", label: "Contact" },
+  { href: "/#top", label: "Home" },
+  { href: "/#about", label: "About Us" },
+  { href: "/#services", label: "Our Services" },
+  { href: "/#faq", label: "FAQ" },
+  { href: "/#contact", label: "Contact" },
 ];
 
 export type ServiceIcon = "gavel" | "document" | "briefcase" | "people" | "pillars" | "building";

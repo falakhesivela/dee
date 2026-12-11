@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { contact, navLinks } from "@/lib/site";
@@ -40,26 +41,26 @@ export function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-line-strong bg-white shadow-[0_6px_20px_-16px_rgba(15,27,45,0.4)]">
       <nav aria-label="Main" className="px-gutter mx-auto flex max-w-[1240px] items-center justify-between gap-6 py-3.5">
-        <a href="#top" className="flex items-center gap-3.5 no-underline" onClick={close}>
+        <Link href="/#top" className="flex items-center gap-3.5 no-underline" onClick={close}>
           <span className="inline-flex size-[58px] flex-none items-center justify-center rounded-full bg-navy shadow-[inset_0_0_0_2px_#C89B4A]">
             <Image src="/logo.png" alt="" width={564} height={550} priority className="block h-auto w-9" />
           </span>
           <BrandName />
-        </a>
+        </Link>
 
         <div className="hidden items-center gap-[34px] text-[15px] font-semibold min-[981px]:flex">
           {navLinks.map((l) => (
-            <a
+            <Link
               key={l.href}
               href={l.href}
               className="border-b-2 border-transparent py-1.5 text-navy no-underline transition-colors duration-200 hover:border-gold hover:text-gold-text"
             >
               {l.label}
-            </a>
+            </Link>
           ))}
-          <a href="#contact" className={`${btnNavy} min-h-[46px] px-[22px] text-[14.5px]`}>
+          <Link href="/#contact" className={`${btnNavy} min-h-[46px] px-[22px] text-[14.5px]`}>
             Book a Consultation
-          </a>
+          </Link>
         </div>
 
         <button
@@ -86,14 +87,14 @@ export function Header() {
           className="px-gutter flex flex-col border-t border-line-strong bg-white pt-1 pb-[22px] min-[981px]:hidden"
         >
           {navLinks.map((l) => (
-            <a
+            <Link
               key={l.href}
               href={l.href}
               onClick={close}
               className="border-b border-line py-[15px] font-bold text-navy no-underline hover:text-gold-text"
             >
               {l.label}
-            </a>
+            </Link>
           ))}
           <a href={contact.phoneHref} className={`${btnNavy} mt-[18px] min-h-[50px]`}>
             Call {contact.phone}
