@@ -5,7 +5,7 @@ import type { SiteContent } from "@/lib/content/build";
 import { firm } from "@/lib/site";
 import { ContactForm } from "./ContactForm";
 import { ClockIcon, MailIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "./icons";
-import { BrandName, Eyebrow, SocialLinks, ringCircle, sectionTitle } from "./ui";
+import { BrandName, Eyebrow, placeClass, SocialLinks, ringCircle, sectionTitle, type Place } from "./ui";
 
 function ContactRow({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
   return (
@@ -19,14 +19,14 @@ function ContactRow({ icon, label, children }: { icon: React.ReactNode; label: s
   );
 }
 
-export function Contact({ content }: { content: SiteContent }) {
+export function Contact({ content, place }: { content: SiteContent; place: Place }) {
   const { contact, socials, text, enquiryAreas } = content;
   const value = "text-[17px] font-bold text-navy no-underline";
   return (
-    <section id="contact" className="bg-white">
+    <section id="contact" className={placeClass(place)}>
       <div className="px-gutter mx-auto flex max-w-[1240px] flex-wrap gap-x-[72px] gap-y-14 py-[clamp(72px,9vw,120px)]">
         <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-6">
-          <Eyebrow>Contact Us</Eyebrow>
+          <Eyebrow>{text.contact.eyebrow}</Eyebrow>
           <h2 className={sectionTitle}>{text.contact.title}</h2>
           <p className="m-0 max-w-[460px] text-[17px] leading-[1.7]">{text.contact.intro}</p>
           <div className="flex flex-col gap-[22px] pt-2">
@@ -58,7 +58,12 @@ export function Contact({ content }: { content: SiteContent }) {
           )}
         </div>
 
-        <ContactForm areas={enquiryAreas} />
+        <ContactForm
+          areas={enquiryAreas}
+          title={text.contact.formTitle}
+          send={text.buttons.send}
+          onCream={place.tone === "cream"}
+        />
       </div>
     </section>
   );
@@ -73,7 +78,8 @@ async function CurrentYear() {
 }
 
 export function Footer({ content }: { content: SiteContent }) {
-  const { contact, socials, services, text } = content;
+  const { contact, socials, services, text, pages, home } = content;
+  const showServices = home.includes("services");
   const link = "text-on-navy-muted no-underline hover:text-gold-light";
   const heading = "font-display-sc text-[17px] tracking-[0.06em] text-white";
   return (
@@ -89,15 +95,19 @@ export function Footer({ content }: { content: SiteContent }) {
             <SocialLinks socials={socials} />
           </div>
           <div className="flex flex-col gap-[11px]">
-            <span className={heading}>Our Services</span>
-            {services.items.map((s) => (
-              <Link key={s.title} href="/#services" className={link}>
-                {s.title}
-              </Link>
-            ))}
+            <span className={heading}>{text.footer.servicesHeading}</span>
+            {services.items.map((s) =>
+              showServices ? (
+                <Link key={s.title} href="/#services" className={link}>
+                  {s.title}
+                </Link>
+              ) : (
+                <span key={s.title}>{s.title}</span>
+              ),
+            )}
           </div>
           <div className="flex flex-col gap-[11px]">
-            <span className={heading}>Get in Touch</span>
+            <span className={heading}>{text.footer.contactHeading}</span>
             <a href={contact.phoneHref} className={link}>
               {contact.phone}
             </a>
@@ -115,26 +125,33 @@ export function Footer({ content }: { content: SiteContent }) {
           <span>
             © <CurrentYear /> {firm.name}. All rights reserved.
           </span>
-          <Link href="/privacy" className={link}>
-            Privacy Notice
-          </Link>
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
+            {pages.map((p) => (
+              <Link key={p.slug} href={`/${p.slug}`} className={link}>
+                {p.menuLabel || p.title}
+              </Link>
+            ))}
+            <Link href="/privacy" className={link}>
+              Privacy Notice
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
   );
 }
 
-export function WhatsAppButton({ href }: { href: string }) {
+export function WhatsAppButton({ href, label }: { href: string; label: string }) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"
-      className="fixed right-[22px] bottom-[22px] z-40 inline-flex min-h-[52px] items-center gap-2.5 rounded-full bg-navy pr-5 pl-4 text-[15px] font-bold text-white no-underline shadow-[0_10px_26px_-12px_rgba(11,21,36,0.55),inset_0_0_0_2px_#C89B4A] transition duration-200 hover:-translate-y-0.5 hover:text-white hover:shadow-[0_16px_30px_-12px_rgba(11,21,36,0.55),inset_0_0_0_2px_#C89B4A]"
+      className="fixed right-[22px] bottom-[22px] z-40 inline-flex min-h-[52px] items-center gap-2.5 rounded-full bg-navy pr-5 pl-4 text-[15px] font-bold text-white no-underline shadow-[0_10px_26px_-12px_color-mix(in_srgb,var(--color-navy-deep)_55%,transparent),inset_0_0_0_2px_var(--color-gold)] transition duration-200 hover:-translate-y-0.5 hover:text-white hover:shadow-[0_16px_30px_-12px_color-mix(in_srgb,var(--color-navy-deep)_55%,transparent),inset_0_0_0_2px_var(--color-gold)]"
     >
       <WhatsAppIcon className="text-gold-light" />
-      WhatsApp us
+      {label}
     </a>
   );
 }

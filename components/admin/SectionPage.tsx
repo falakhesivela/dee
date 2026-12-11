@@ -15,11 +15,12 @@ async function Editor({ section }: { section: SectionKey }) {
  * An admin page that edits one section of the website. The heading shows at
  * once; the form follows when the signed-in check and the database read finish.
  */
-export function SectionPage({ section }: { section: SectionKey }) {
+export function SectionPage({ section, notice }: { section: SectionKey; notice?: React.ReactNode }) {
   const { title, description } = sections[section];
   return (
     <>
       <PageHeading title={title} description={description} />
+      {notice}
       <Suspense fallback={<Loading />}>
         <Editor section={section} />
       </Suspense>

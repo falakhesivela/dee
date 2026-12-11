@@ -9,7 +9,7 @@ import { AdminBrand } from "./ui";
 const links = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/enquiries", label: "Enquiries" },
-  ...sectionKeys.map((key) => ({ href: `/admin/${key}`, label: sections[key].title })),
+  ...sectionKeys.map((key) => ({ href: `/admin/${key}`, label: sections[key].short ?? sections[key].title })),
 ];
 
 export function AdminHeader() {
@@ -43,7 +43,7 @@ export function AdminHeader() {
                 <Link
                   href={l.href}
                   aria-current={current ? "page" : undefined}
-                  className={`inline-block border-b-[3px] px-3 py-2.5 text-[15px] font-semibold no-underline transition-colors duration-200 ${
+                  className={`inline-block border-b-[3px] px-2.5 py-2.5 text-[15px] font-semibold no-underline transition-colors duration-200 ${
                     current
                       ? "border-gold text-navy"
                       : "border-transparent text-muted hover:border-gold/50 hover:text-navy"

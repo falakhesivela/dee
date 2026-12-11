@@ -18,7 +18,7 @@ import {
   startSession,
 } from "@/lib/auth";
 import { CONTENT_TAG, readSection, writeSection } from "@/lib/content";
-import { isBlobPhoto, validateFields, type FieldErrors } from "@/lib/content/fields";
+import { isBlobPhoto, validateFields, type Field, type FieldErrors } from "@/lib/content/fields";
 import { isSectionKey, sections, type SectionKey, type Sections } from "@/lib/content/sections";
 import { getDb } from "@/lib/db";
 import { deleteEnquiry, setEnquiryNote, setEnquiryStatus } from "@/lib/enquiries";
@@ -137,11 +137,16 @@ export async function saveSection(key: SectionKey, input: unknown): Promise<Save
   if (!admin) return { ok: false, error: signedOutMessage };
   if (!isSectionKey(key)) return { ok: false, error: "That section doesn't exist." };
 
-  const def = sections[key];
+  const def = sections[key] as unknown as {
+    fields: Field[];
+    prepare?: (value: Sections[SectionKey]) => Sections[SectionKey];
+    check?: (value: Sections[SectionKey]) => FieldErrors;
+  };
   const fieldErrors: FieldErrors = {};
-  const value = validateFields(def.fields, input, fieldErrors) as Sections[SectionKey];
+  let value = validateFields(def.fields, input, fieldErrors) as Sections[SectionKey];
   if (Object.keys(fieldErrors).length === 0) {
-    Object.assign(fieldErrors, (def.check as ((v: Sections[SectionKey]) => FieldErrors) | undefined)?.(value));
+    if (def.prepare) value = def.prepare(value);
+    Object.assign(fieldErrors, def.check?.(value));
   }
   if (Object.keys(fieldErrors).length > 0) {
     return { ok: false, error: "Some fields need changing before you can save. They're marked below.", fieldErrors };

@@ -10,8 +10,8 @@ const firmId = `${siteUrl}/#firm`;
 const websiteId = `${siteUrl}/#website`;
 
 export function StructuredData({ content }: { content: SiteContent }) {
-  const { contact, faqs, services, socials } = content;
-  const graph = [
+  const { contact, faqs, services, socials, team, home } = content;
+  const graph: Record<string, unknown>[] = [
     {
       "@type": "WebSite",
       "@id": websiteId,
@@ -41,6 +41,9 @@ export function StructuredData({ content }: { content: SiteContent }) {
         closes: contact.openingHours.closes,
       },
       sameAs: socials.map((s) => s.href),
+      ...(home.includes("team") && {
+        employee: team.members.map((m) => ({ "@type": "Person", name: m.name, jobTitle: m.role })),
+      }),
       knowsAbout: services.items.map((s) => s.title),
       hasOfferCatalog: {
         "@type": "OfferCatalog",
@@ -51,7 +54,10 @@ export function StructuredData({ content }: { content: SiteContent }) {
         })),
       },
     },
-    {
+  ];
+  // Only describe the FAQs while the owner shows them on the page.
+  if (home.includes("faq")) {
+    graph.push({
       "@type": "FAQPage",
       "@id": `${siteUrl}/#faq`,
       mainEntity: faqs.items.map((f) => ({
@@ -59,8 +65,8 @@ export function StructuredData({ content }: { content: SiteContent }) {
         name: f.question,
         acceptedAnswer: { "@type": "Answer", text: f.answer },
       })),
-    },
-  ];
+    });
+  }
 
   const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;

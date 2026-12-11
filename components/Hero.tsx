@@ -11,7 +11,7 @@ const layers = [
   "w-[calc(58%+26px)] bg-gold",
   "w-[calc(58%+12px)] bg-navy-deep",
   "w-[calc(58%+8px)] bg-gold",
-  "w-[58%] bg-navy bg-[radial-gradient(ellipse_70%_60%_at_22%_30%,rgba(46,72,110,0.55),rgba(15,27,45,0)_70%)]",
+  "w-[58%] bg-navy bg-[radial-gradient(ellipse_70%_60%_at_22%_30%,color-mix(in_srgb,var(--color-navy-glow)_55%,transparent),transparent_70%)]",
 ];
 
 function CardRow({ children, last = false }: { children: React.ReactNode; last?: boolean }) {
@@ -30,7 +30,17 @@ function GoldDot({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function Hero({ contact, hero }: { contact: SiteContent["contact"]; hero: SiteContent["text"]["hero"] }) {
+export function Hero({
+  contact,
+  text,
+  showServices,
+}: {
+  contact: SiteContent["contact"];
+  text: SiteContent["text"];
+  /** False when the owner has hidden the services section, so the button has nowhere to go. */
+  showServices: boolean;
+}) {
+  const { hero, buttons } = text;
   return (
     <section
       id="top"
@@ -62,9 +72,11 @@ export function Hero({ contact, hero }: { contact: SiteContent["contact"]; hero:
             {hero.intro}
           </p>
           <div className="flex animate-rise flex-wrap gap-3.5 pt-1.5 [animation-delay:0.54s]">
-            <a href="#services" className={`${btnGold} min-h-[52px] px-7`}>
-              Our Services
-            </a>
+            {showServices && (
+              <a href="#services" className={`${btnGold} min-h-[52px] px-7`}>
+                {buttons.services}
+              </a>
+            )}
             <a
               href={contact.phoneHref}
               className="inline-flex min-h-[52px] items-center gap-2.5 rounded-[3px] border border-white/55 px-6 font-bold text-white no-underline transition-colors duration-200 hover:bg-white hover:text-navy"
@@ -77,7 +89,7 @@ export function Hero({ contact, hero }: { contact: SiteContent["contact"]; hero:
 
         <aside
           aria-label="Contact details"
-          className="flex flex-[0_1_390px] animate-rise flex-col gap-[22px] rounded bg-white px-8 py-[34px] shadow-[0_24px_60px_-28px_rgba(15,27,45,0.5)] [animation-delay:0.6s]"
+          className="flex flex-[0_1_390px] animate-rise flex-col gap-[22px] rounded bg-white px-8 py-[34px] shadow-[0_24px_60px_-28px_color-mix(in_srgb,var(--color-navy)_50%,transparent)] [animation-delay:0.6s]"
         >
           <div className="flex flex-col gap-1.5">
             <h2 className="m-0 font-display text-[26px] font-normal text-navy">{hero.cardTitle}</h2>
@@ -112,7 +124,7 @@ export function Hero({ contact, hero }: { contact: SiteContent["contact"]; hero:
             </CardRow>
           </div>
           <a href="#contact" className={`${btnNavy} min-h-[50px]`}>
-            Book a Consultation
+            {buttons.book}
           </a>
         </aside>
       </div>

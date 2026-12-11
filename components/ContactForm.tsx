@@ -6,14 +6,26 @@ import { Turnstile } from "./Turnstile";
 import { btnNavy } from "./ui";
 
 const field =
-  "h-12 rounded-[3px] border border-field-line bg-white px-3.5 text-base text-navy transition-[border-color,box-shadow] duration-200 focus:border-gold focus:shadow-[0_0_0_3px_rgba(200,155,74,0.2)] focus:outline-none";
+  "h-12 rounded-[3px] border border-field-line bg-white px-3.5 text-base text-navy transition-[border-color,box-shadow] duration-200 focus:border-gold focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-gold)_20%,transparent)] focus:outline-none";
 const label = "text-[14.5px] font-bold text-navy";
 const notice = "mt-4 mb-0 rounded-[3px] border-l-4 bg-white px-4 py-3 text-[15px] leading-[1.55]";
 
 const initialState: EnquiryState = { status: "idle" };
 const empty: EnquiryFields = { name: "", phone: "", email: "", area: "", message: "", consent: false };
 
-export function ContactForm({ areas }: { areas: string[] }) {
+export function ContactForm({
+  areas,
+  title,
+  send,
+  onCream = false,
+}: {
+  areas: string[];
+  title: string;
+  /** The submit button's wording. */
+  send: string;
+  /** The form's own background is cream, so on a cream section it's white instead. */
+  onCream?: boolean;
+}) {
   const [state, formAction, pending] = useActionState(sendEnquiry, initialState);
   // React clears the form after every submit. If sending failed, refill it
   // with what the visitor typed so they don't lose their message.
@@ -23,9 +35,9 @@ export function ContactForm({ areas }: { areas: string[] }) {
     <form
       aria-label="Consultation request"
       action={formAction}
-      className="flex min-w-0 flex-[1_1_460px] flex-col gap-5 rounded border border-t-4 border-card-line border-t-navy bg-cream p-[clamp(26px,4vw,44px)]"
+      className={`flex min-w-0 flex-[1_1_460px] flex-col gap-5 rounded border border-t-4 border-card-line border-t-navy p-[clamp(26px,4vw,44px)] ${onCream ? "bg-white" : "bg-cream"}`}
     >
-      <h3 className="mt-0 mb-1 font-display text-[27px] font-normal text-navy">Send us a message</h3>
+      <h3 className="mt-0 mb-1 font-display text-[27px] font-normal text-navy">{title}</h3>
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-5">
         <div className="flex flex-col gap-[7px]">
@@ -138,7 +150,7 @@ export function ContactForm({ areas }: { areas: string[] }) {
           disabled={pending}
           className={`${btnNavy} min-h-[54px] w-full cursor-pointer border-0 text-base disabled:cursor-wait disabled:opacity-75`}
         >
-          {pending ? "Sending…" : "Send Message"}
+          {pending ? "Sending…" : send}
         </button>
         <div aria-live="polite">
           {state.status === "sent" && (

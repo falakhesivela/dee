@@ -1,13 +1,23 @@
 // Turns the sections the owner edits into what the pages need, working out
-// the links and repeated forms (phone link, full address, opening hours text)
-// so the owner only types each fact once.
+// the links and repeated forms (phone link, full address, opening hours text,
+// menu) so the owner only types each fact once.
 
 import { coerceFields, DAYS, type Day } from "./fields";
-import { sections, type SectionKey, type Sections } from "./sections";
+import {
+  sectionKeys,
+  sections,
+  socialPlatforms,
+  type ExtraPage,
+  type HomeBlock,
+  type SectionKey,
+  type Sections,
+  type SocialPlatform,
+} from "./sections";
+import { palette, themeCss, type Palette } from "./theme";
 
-export type SocialIcon = "instagram" | "facebook";
+export type NavLink = { href: string; label: string };
 
-export type SiteContent = Omit<Sections, "contact"> & {
+export type SiteContent = Omit<Sections, "contact" | "layout" | "theme" | "pages"> & {
   contact: {
     phone: string;
     phoneHref: string;
@@ -29,9 +39,30 @@ export type SiteContent = Omit<Sections, "contact"> & {
     hours: string;
     openingHours: { days: Day[]; opens: string; closes: string };
   };
-  socials: { label: string; href: string; icon: SocialIcon }[];
+  socials: { label: string; href: string; icon: SocialPlatform }[];
   /** Choices for "What do you need help with?" on the contact form. The server only accepts these. */
   enquiryAreas: string[];
+  /** The home page sections to show, in order, after the top section. */
+  home: HomeBlock[];
+  /** The links in the menu at the top of every page. */
+  nav: NavLink[];
+  pages: ExtraPage[];
+  colors: Palette;
+  /** CSS that applies the owner's colours, or "" for the original ones. */
+  themeCss: string;
+  /** The home page's description for search engines. */
+  description: string;
+};
+
+/** Where each home page section starts, for menu links. */
+export const blockAnchors: Record<HomeBlock, string> = {
+  about: "about",
+  team: "team",
+  services: "services",
+  commitment: "commitment",
+  steps: "how-it-works",
+  faq: "faq",
+  contact: "contact",
 };
 
 /** "018 384 0642" → "+27183840642". Numbers starting with + or 27 are kept as they are. */
@@ -56,24 +87,37 @@ export function describeDays(days: Day[]) {
 
 /** Fills each section from what's saved, falling back to the original content. */
 export function readSections(saved: Partial<Record<SectionKey, unknown>>): Sections {
-  return {
-    contact: coerceFields(sections.contact.fields, saved.contact, sections.contact.defaults),
-    services: coerceFields(sections.services.fields, saved.services, sections.services.defaults),
-    faqs: coerceFields(sections.faqs.fields, saved.faqs, sections.faqs.defaults),
-    steps: coerceFields(sections.steps.fields, saved.steps, sections.steps.defaults),
-    text: coerceFields(sections.text.fields, saved.text, sections.text.defaults),
+  const read = <K extends SectionKey>(key: K): Sections[K] => {
+    const def = sections[key];
+    const value = def.migrate ? def.migrate(saved[key]) : saved[key];
+    return coerceFields(def.fields, value, def.defaults as Sections[K]);
   };
+  return Object.fromEntries(sectionKeys.map((key) => [key, read(key)])) as Sections;
 }
 
 export function buildContent(saved: Partial<Record<SectionKey, unknown>>): SiteContent {
-  const { contact: c, ...rest } = readSections(saved);
+  const { contact: c, layout, theme, pages, ...rest } = readSections(saved);
   const { street, area, town, postalCode, province } = c.address;
   const addressLine2 = [area, town, postalCode].filter(Boolean).join(", ");
   const address = `${street}, ${addressLine2}`;
 
-  const socials: SiteContent["socials"] = [];
-  if (c.social.instagram) socials.push({ label: "Instagram", href: c.social.instagram, icon: "instagram" });
-  if (c.social.facebook) socials.push({ label: "Facebook", href: c.social.facebook, icon: "facebook" });
+  const socials = c.socials.map((s) => ({
+    label: socialPlatforms.find((p) => p.value === s.platform)?.label.replace(/ \(.*\)$/, "") ?? s.platform,
+    href: s.url,
+    icon: s.platform,
+  }));
+
+  // A team section without anyone in it isn't shown, even if it's switched on.
+  const shown = layout.blocks.filter((b) => b.show && (b.key !== "team" || rest.team.members.length > 0));
+  const nav: NavLink[] = [
+    ...(layout.homeLabel ? [{ href: "/#top", label: layout.homeLabel }] : []),
+    ...shown.filter((b) => b.menu).map((b) => ({ href: `/#${blockAnchors[b.key]}`, label: b.menu })),
+    ...pages.items.filter((p) => p.inMenu).map((p) => ({ href: `/${p.slug}`, label: p.menuLabel || p.title })),
+  ];
+
+  const description =
+    rest.text.seo.description ||
+    `${rest.text.hero.tagline}, for civil and criminal litigation, Road Accident Fund claims, deceased estates, labour disputes and business law. Call ${c.phone}.`;
 
   return {
     ...rest,
@@ -98,5 +142,11 @@ export function buildContent(saved: Partial<Record<SectionKey, unknown>>): SiteC
     },
     socials,
     enquiryAreas: [...rest.services.items.map((s) => s.title), "Other / not sure"],
+    home: shown.map((b) => b.key),
+    nav,
+    pages: pages.items,
+    colors: palette(theme),
+    themeCss: themeCss(theme),
+    description,
   };
 }

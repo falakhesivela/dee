@@ -1,5 +1,4 @@
-import type { SocialIcon } from "@/lib/content/build";
-import type { ServiceIcon } from "@/lib/content/sections";
+import type { ServiceIcon, SocialPlatform } from "@/lib/content/sections";
 
 type IconProps = { className?: string; size?: number; strokeWidth?: number };
 
@@ -79,29 +78,62 @@ export const WhatsAppIcon = (p: IconProps) => (
   </Svg>
 );
 
-export const InstagramIcon = (p: IconProps) => (
-  <Svg {...p} strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="3" width="18" height="18" rx="5" />
-    <circle cx="12" cy="12" r="4" />
-    <circle cx="17.3" cy="6.7" r="0.4" fill="currentColor" />
-  </Svg>
-);
-
-export const FacebookIcon = (p: IconProps) => (
-  <Svg {...p} strokeLinecap="round" strokeLinejoin="round">
+const socialPaths: Record<SocialPlatform, React.ReactNode> = {
+  instagram: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.3" cy="6.7" r="0.4" fill="currentColor" />
+    </>
+  ),
+  facebook: (
     <path d="M17 2.5h-2.8A4.7 4.7 0 0 0 9.5 7.2V10H6.8v3.8h2.7v7.7h3.8v-7.7h2.9l.8-3.8h-3.7V7.6a1 1 0 0 1 1-1H17z" />
-  </Svg>
-);
+  ),
+  linkedin: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <path d="M7.8 10.5V17M7.8 7.3v.2M11.6 17v-6.5M11.6 13.4c0-1.8 1-2.9 2.5-2.9s2.4 1 2.4 2.9V17" />
+    </>
+  ),
+  x: (
+    <>
+      <path d="M4 3.5h4.6l11.4 17H15.4z" />
+      <path d="M19.5 3.5l-6.6 7.4M4.5 20.5l6.6-7.4" />
+    </>
+  ),
+  tiktok: (
+    <>
+      <path d="M13.5 3v11.8a3.6 3.6 0 1 1-3.6-3.6" />
+      <path d="M13.5 3c.5 2.7 2.3 4.4 5.2 4.6" />
+    </>
+  ),
+  youtube: (
+    <>
+      <rect x="2.5" y="5.5" width="19" height="13" rx="4" />
+      <path d="M10.2 9.3v5.4l4.6-2.7z" />
+    </>
+  ),
+  whatsapp: (
+    <>
+      <path d="M4 20l1.3-4A8.5 8.5 0 1 1 8.4 19z" />
+      <path d="M9 9.5c.3 2.2 2.3 4.3 4.6 4.8l1.2-1.2 1.7.8" />
+    </>
+  ),
+};
 
-export function SocialGlyph({ icon, ...p }: IconProps & { icon: SocialIcon }) {
-  return icon === "instagram" ? <InstagramIcon {...p} /> : <FacebookIcon {...p} />;
+export function SocialGlyph({ icon, ...p }: IconProps & { icon: SocialPlatform }) {
+  return (
+    <Svg {...p} strokeLinecap="round" strokeLinejoin="round">
+      {socialPaths[icon]}
+    </Svg>
+  );
 }
 
 export function CheckBadge() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="10.5" fill="#0F1B2D" />
-      <path d="M7.5 12.3l3 3 6-6.3" stroke="#E2C17E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="12" cy="12" r="10.5" className="fill-navy" />
+      <path d="M7.5 12.3l3 3 6-6.3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="stroke-gold-light" />
     </svg>
   );
 }

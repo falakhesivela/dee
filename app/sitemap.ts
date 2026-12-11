@@ -1,7 +1,13 @@
 import type { MetadataRoute } from "next";
+import { getContent } from "@/lib/content";
 import { siteUrl } from "@/lib/site";
 
-// Add an entry here for every new page (e.g. one per service).
-export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: `${siteUrl}/` }, { url: `${siteUrl}/privacy` }];
+// Lists the home page, the privacy notice and the owner's extra pages.
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { pages } = await getContent();
+  return [
+    { url: `${siteUrl}/` },
+    ...pages.map((p) => ({ url: `${siteUrl}/${p.slug}` })),
+    { url: `${siteUrl}/privacy` },
+  ];
 }

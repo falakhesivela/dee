@@ -1,26 +1,42 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import type { SiteContent } from "@/lib/content/build";
-import { Eyebrow, sectionTitle } from "./ui";
+import { Eyebrow, placeClass, sectionTitle, type Place } from "./ui";
 
-export function Faq({ faqs, contact }: { faqs: SiteContent["faqs"]; contact: SiteContent["contact"] }) {
+export function Faq({
+  faqs,
+  contact,
+  place,
+}: {
+  faqs: SiteContent["faqs"];
+  contact: SiteContent["contact"];
+  place: Place;
+}) {
   // Index of the open question; -1 means all closed. The first starts open.
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section id="faq" className="border-y border-line bg-cream">
+    <section id="faq" className={placeClass(place)}>
       <div className="px-gutter mx-auto flex max-w-[1240px] flex-wrap gap-x-20 gap-y-10 py-[clamp(72px,9vw,112px)]">
         <div className="flex max-w-[400px] flex-[1_1_300px] flex-col gap-5">
-          <Eyebrow>FAQ</Eyebrow>
+          <Eyebrow>{faqs.eyebrow}</Eyebrow>
           <h2 className={sectionTitle}>{faqs.title}</h2>
-          <p className="m-0 text-[17px] leading-[1.7]">
-            Don&apos;t see your question here? Call us on{" "}
-            <a href={contact.phoneHref} className="font-bold">
-              {contact.phone}
-            </a>{" "}
-            and we will gladly help.
-          </p>
+          {faqs.note && (
+            <p className="m-0 text-[17px] leading-[1.7] whitespace-pre-line">
+              {/* The owner writes {phone} where the phone number goes. */}
+              {faqs.note.split("{phone}").map((part, i) => (
+                <Fragment key={i}>
+                  {i > 0 && (
+                    <a href={contact.phoneHref} className="font-bold">
+                      {contact.phone}
+                    </a>
+                  )}
+                  {part}
+                </Fragment>
+              ))}
+            </p>
+          )}
         </div>
 
         <div className="flex min-w-0 flex-[999_1_520px] flex-col border-t border-faq-line">

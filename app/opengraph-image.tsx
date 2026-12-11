@@ -11,18 +11,13 @@ export const alt = `${firm.name}, attorneys in Mahikeng, North West`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const navy = "#0f1b2d";
-const navyDeep = "#0b1524";
-const gold = "#c89b4a";
-const goldLight = "#e2c17e";
-const onNavy = "#d5dbe4";
-
 const marcellus = await readFile(join(process.cwd(), "assets/fonts/Marcellus-Regular.ttf"));
 const logo = await readFile(join(process.cwd(), "public/logo.png"));
 const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
 
 export default async function Image() {
-  const { contact, text } = await getContent();
+  const { contact, text, colors } = await getContent();
+  const { navy, "navy-deep": navyDeep, gold, "gold-light": goldLight, "on-navy": onNavy } = colors;
   return new ImageResponse(
     (
       <div

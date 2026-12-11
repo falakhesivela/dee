@@ -1,14 +1,28 @@
 // Small shared building blocks used across sections.
 
 import type { SiteContent } from "@/lib/content/build";
+import { firm } from "@/lib/site";
 import { SocialGlyph } from "./icons";
+
+/** Where a home page section sits, which sets its background. */
+export type Place = {
+  /** Sections alternate between white and cream backgrounds, whatever order the owner puts them in. */
+  tone: "white" | "cream";
+  /** The navy band's emblem overlaps the section before it, which needs room at the bottom for it. */
+  beforeBand: boolean;
+};
+
+/** The classes for a home page section's background. */
+export function placeClass({ tone, beforeBand }: Place) {
+  return `${tone === "cream" ? "border-y border-line bg-cream" : "bg-white"} ${beforeBand ? "pb-10" : ""}`;
+}
 
 export const sectionTitle =
   "m-0 font-display text-[clamp(32px,3.6vw,44px)] leading-[1.15] font-normal text-balance text-navy";
 
 /** Navy circle with a thin gold ring, used behind icons. */
 export const ringCircle =
-  "inline-flex flex-none items-center justify-center rounded-full bg-navy text-gold-light shadow-[inset_0_0_0_2px_#C89B4A]";
+  "inline-flex flex-none items-center justify-center rounded-full bg-navy text-gold-light shadow-[inset_0_0_0_2px_var(--color-gold)]";
 
 export const btnNavy =
   "inline-flex items-center justify-center rounded-[3px] bg-navy font-bold text-white no-underline transition-colors duration-200 hover:bg-navy-hover hover:text-white";
@@ -53,7 +67,7 @@ export function BrandName({ size = "header" }: { size?: "header" | "footer" }) {
   );
 }
 
-/** Instagram / Facebook links. "ring" = gold-ringed navy circles, "plain" = bare icons for the top bar. */
+/** Social media links. "ring" = gold-ringed navy circles, "plain" = bare icons for the top bar. */
 export function SocialLinks({
   socials,
   variant = "ring",
@@ -66,11 +80,11 @@ export function SocialLinks({
     <div className={`flex items-center ${ring ? "gap-3" : "gap-4"}`}>
       {socials.map((s) => (
         <a
-          key={s.icon}
+          key={s.href}
           href={s.href}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`DB Tsamaesi Attorneys on ${s.label}`}
+          aria-label={`${firm.shortName} on ${s.label}`}
           title={s.label}
           className={
             ring

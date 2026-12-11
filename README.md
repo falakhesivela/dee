@@ -48,10 +48,14 @@ If a required variable is missing, the form doesn't send. It shows the visitor t
 
 The owner signs in at `/admin` with a link emailed to them; there's no password. From there they can:
 
-- change the contact details, office hours and social media links
-- add, edit, reorder and remove services and FAQs
-- edit the "How it works" steps, the home page wording and the footer text
-- replace the photo in the About section
+- change the contact details and office hours, and add social media pages (Facebook, Instagram, LinkedIn, X, TikTok, YouTube, WhatsApp)
+- edit every heading, the home page wording, the button wording, the footer and the search engine summary
+- add, edit, reorder and remove services and FAQs, and edit the "How it works" steps
+- add the team, with a photo, position, qualifications and short bio for each person
+- show, hide and reorder the home page's sections, and choose which of them the menu links to
+- add pages of their own, each with its own address, which can also go in the menu
+- change the two brand colours (navy and gold); the other shades are worked out from them, and colours that would make text hard to read are refused
+- replace the About photo
 - read contact form enquiries, mark them as handled, keep notes on them and delete them.
 
 Saving publishes the change straight away; there's no redeploy. The public pages stay static: they're cached, and a save clears that cache, so the next visitor gets the new version.
@@ -72,15 +76,27 @@ On WSL2 the system clock jumps forward every so often, and Next.js 16.4 compares
 
 ### Changing what can be edited
 
-Each admin page is described in `lib/content/sections.ts`: its fields (which draw the form, and which the server checks when saving), and the original content. To make something else editable, add a field and its default there, then use it in the component. Content saved earlier keeps working: anything missing falls back to the default.
+Each admin page is described in `lib/content/sections.ts`: its fields (which draw the form, and which the server checks when saving), and the original content. To make something else editable, add a field and its default there, then use it in the component. Content saved earlier keeps working: anything missing falls back to the default. If you change the shape of a field the owner may already have saved, give the section a `migrate` function that converts the old shape, as the contact section does for the old Instagram and Facebook fields.
+
+The field types are in `lib/content/fields.ts`. The admin form for each type is in `components/admin/SectionEditor.tsx`.
+
+### Extra pages
+
+The owner's own pages are served by `app/(site)/[slug]/page.tsx`, at the address they choose (for example `/road-accident-claims`). They're static like the home page. A page added after a deploy is built on its first visit and kept. Addresses the site already uses, such as `admin` and `privacy`, are refused; if you add a fixed page of your own, add its address to `takenSlugs` in `lib/content/sections.ts`.
+
+### Colours
+
+The brand colours are CSS variables, set in `app/globals.css`. When the owner changes them, `lib/content/theme.ts` works out the matching shades and the public pages override the variables. To keep that working, use the colour classes and variables (`bg-navy`, `text-gold-text`, `var(--color-gold)`), not colour codes. The admin area always uses the original colours.
 
 ## Where things are
 
 - `lib/content/sections.ts`: everything the owner can edit, with its original wording. The admin forms are drawn from it.
-- `lib/content/build.ts`: works out links and repeated text from the content (phone links, the full address, the office hours sentence).
+- `lib/content/build.ts`: works out links and repeated text from the content (phone links, the full address, the office hours sentence, the menu).
+- `lib/content/theme.ts`: the shades worked out from the owner's two colours, and the readability checks.
 - `lib/content/index.ts`: reads and saves the content. `getContent()` is what the pages use.
-- `lib/site.ts`: the firm's name, the web address and the menu links, which the admin doesn't change.
-- `app/(site)/page.tsx`: the home page, built from the sections in `components/`.
+- `lib/site.ts`: the firm's name and the web address, which the admin doesn't change.
+- `app/(site)/page.tsx`: the home page, built from the sections in `components/`, in the order the owner chooses.
+- `app/(site)/[slug]/page.tsx` and `components/PageBody.tsx`: the owner's extra pages.
 - `app/(site)/privacy/page.tsx`: the privacy notice. Change its "last updated" date whenever you edit it.
 - `app/(site)/layout.tsx`: the header, footer and search engine details shared by the public pages.
 - `app/admin/`: the admin area. `app/admin/actions.ts` signs people in and out and saves changes; `components/admin/` has its forms.
@@ -88,7 +104,7 @@ Each admin page is described in `lib/content/sections.ts`: its fields (which dra
 - `lib/enquiries.ts` and `db/schema.sql`: the stored enquiries and the database tables.
 - `app/actions.ts`: what happens when the contact form is sent. It checks the fields and the Turnstile token, saves the enquiry for the admin, emails the firm, and emails the visitor a confirmation.
 - `components/ContactForm.tsx` and `components/Turnstile.tsx`: the form and its spam check.
-- `app/sitemap.ts`, `app/robots.ts`, `app/opengraph-image.tsx` and `components/StructuredData.tsx`: details for search engines and social media previews. Add every new page to the sitemap.
+- `app/sitemap.ts`, `app/robots.ts`, `app/opengraph-image.tsx` and `components/StructuredData.tsx`: details for search engines and social media previews. The sitemap lists the owner's extra pages by itself; add any new fixed page to it.
 
 ## Deploying
 

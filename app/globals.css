@@ -1,10 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand palette */
+  /* Brand palette. The owner can change navy and gold in the admin
+     (lib/content/theme.ts works out the other shades from them). */
   --color-navy: #0f1b2d;
   --color-navy-hover: #1d3150;
   --color-navy-deep: #0b1524;
+  --color-navy-glow: #2e486e;
   --color-gold: #c89b4a;
   --color-gold-hover: #d9b36a;
   --color-gold-light: #e2c17e;
